@@ -44,6 +44,7 @@ export default function App() {
   const shatterSeqRef = useRef(0)
 
   const [calmMode, setCalmMode] = useState(false)
+  const [calmLang, setCalmLang] = useState('en')
   const [status, setStatus] = useState('idle')
   const [evidenceText, setEvidenceText] = useState('')
   const [selectedFile, setSelectedFile] = useState(null)
@@ -230,6 +231,8 @@ export default function App() {
                   activePresetId={activePresetId}
                   status={status}
                   result={result}
+                  calmLang={calmLang}
+                  onChangeCalmLang={setCalmLang}
                   onSelectFile={handleSelectFile}
                   onClearAttachment={handleClearAttachment}
                   onLoadPreset={handleLoadPreset}
@@ -286,6 +289,8 @@ export default function App() {
               <PlaybookView
                 entry={activePlaybookEntry}
                 calmMode={calmMode}
+                calmLang={calmLang}
+                onChangeCalmLang={setCalmLang}
                 onGoScanner={(e) => switchView('scanner', e)}
               />
             )}

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   FileWarning,
+  Languages,
   MessageCircle,
   MessageSquareQuote,
   ShieldAlert,
@@ -14,7 +15,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
-import { SCAM_STAGES } from '../services/gemini'
+import { CALM_LANGUAGES, SCAM_STAGES } from '../services/gemini'
+import { speakText, stopSpeech } from '../utils/speech'
 
 const VERDICT_META = {
   'HIGH RISK': {
@@ -121,14 +123,18 @@ function CopyButton({ textToCopy, label }) {
   )
 }
 
-export default function PlaybookView({ entry, calmMode = false, onGoScanner }) {
+export default function PlaybookView({
+  entry,
+  calmMode = false,
+  calmLang = 'en',
+  onChangeCalmLang,
+  onGoScanner,
+}) {
   const [isSpeaking, setIsSpeaking] = useState(false)
 
   useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel()
-      }
+      stopSpeech()
     }
   }, [])
 
@@ -171,31 +177,53 @@ export default function PlaybookView({ entry, calmMode = false, onGoScanner }) {
       : entry.verdict === 'SAFE'
         ? 'LOOKS SAFE'
         : 'PAUSE & VERIFY'
+  const baseSummary = entry.calmSummary || entry.summary
   const nextMoves =
     entry.nextMoves?.slice(0, 2) ||
     (entry.nextMovePrediction ? [entry.nextMovePrediction] : [])
+  const baseActions = entry.actions?.slice(0, 3) || []
+
+  const localized = calmLang !== 'en' ? entry.calm_translations?.[calmLang] : null
+  const displaySummary = localized?.summary || baseSummary
+  const displayNextMoves = localized
+    ? Array.isArray(localized.next_move)
+      ? localized.next_move.slice(0, 2)
+      : [localized.next_move]
+    : nextMoves
+  const displayActions =
+    Array.isArray(localized?.steps) && localized.steps.length > 0
+      ? localized.steps.slice(0, 3)
+      : baseActions
+
+  const handleSelectLanguage = (langId) => {
+    stopSpeech()
+    setIsSpeaking(false)
+    onChangeCalmLang?.(langId)
+  }
 
   const handleToggleSpeech = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
     if (isSpeaking) {
-      window.speechSynthesis.cancel()
+      stopSpeech()
       setIsSpeaking(false)
       return
     }
-    window.speechSynthesis.cancel()
-    const summaryText = entry.calmSummary || entry.summary
-    const movesText = nextMoves.length ? `What they will try next: ${nextMoves.join(' ')}` : ''
-    const stepsText = entry.actions?.length
-      ? `Safe steps: ${entry.actions.slice(0, 3).map((s, i) => `Step ${i + 1}: ${s}`).join(' ')}`
+    const langConfig = CALM_LANGUAGES.find((l) => l.id === calmLang) || CALM_LANGUAGES[0]
+    const movesText = displayNextMoves.length ? displayNextMoves.join(' ') : ''
+    const stepsText = displayActions.length
+      ? displayActions.map((s, i) => `${i + 1}. ${s}`).join(' ')
       : ''
-    const utterance = new SpeechSynthesisUtterance(
-      `${calmHeadline}. ${summaryText} ${movesText} ${stepsText}`,
-    )
-    utterance.rate = 0.94
-    utterance.onend = () => setIsSpeaking(false)
-    utterance.onerror = () => setIsSpeaking(false)
+    const spokenContent =
+      calmLang === 'en'
+        ? `${calmHeadline}. ${displaySummary} What they will try next: ${movesText} Safe steps: ${stepsText}`
+        : `${displaySummary} ${movesText} ${stepsText}`
+
     setIsSpeaking(true)
-    window.speechSynthesis.speak(utterance)
+    speakText({
+      text: spokenContent,
+      lang: langConfig.speechLang,
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    })
   }
 
   if (calmMode) {
@@ -227,15 +255,39 @@ export default function PlaybookView({ entry, calmMode = false, onGoScanner }) {
             </button>
           </div>
 
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1.5 text-[15px] font-medium text-slate-200">
+              <Languages className="h-4 w-4 text-[#00E5FF]" />
+              <span>Language:</span>
+            </span>
+            {CALM_LANGUAGES.map((lang) => {
+              const isSelected = calmLang === lang.id
+              return (
+                <button
+                  key={lang.id}
+                  type="button"
+                  onClick={() => handleSelectLanguage(lang.id)}
+                  className={`rounded-full border px-3.5 py-1 text-[15px] font-semibold transition-colors ${
+                    isSelected
+                      ? 'border-[#00E5FF] bg-[#00E5FF] text-[#020612]'
+                      : 'border-white/30 bg-[#040917]/80 text-white hover:border-[#00E5FF]/70'
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              )
+            })}
+          </div>
+
           <p className="mt-5 text-[20px] font-medium leading-relaxed text-white">
-            {entry.calmSummary || entry.summary}
+            {displaySummary}
           </p>
 
-          {nextMoves.length > 0 && (
+          {displayNextMoves.length > 0 && (
             <div className="mt-6 rounded-xl border-2 border-[#FFB800]/65 bg-[#040917] p-5">
               <h3 className="text-[20px] font-bold text-[#FFB800]">What They Will Try Next</h3>
               <ul className="mt-3 flex flex-col gap-2.5 text-[18px] leading-relaxed text-slate-100">
-                {nextMoves.map((move, idx) => (
+                {displayNextMoves.map((move, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#FFB800]" />
                     <span>{move}</span>
@@ -248,9 +300,9 @@ export default function PlaybookView({ entry, calmMode = false, onGoScanner }) {
           <div className="mt-6">
             <h3 className="mb-3 text-[20px] font-bold text-white">Safe Steps To Take</h3>
             <ol className="flex flex-col gap-3">
-              {entry.actions.slice(0, 3).map((step, index) => (
+              {displayActions.map((step, index) => (
                 <li
-                  key={step}
+                  key={`${index}-${step}`}
                   className="flex items-start gap-4 rounded-xl border border-white/20 bg-[#040917] p-4"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#00E5FF] text-[18px] font-extrabold text-[#020612]">

@@ -2,6 +2,12 @@ import { GoogleGenAI, Type } from '@google/genai'
 
 const GEMINI_MODEL = import.meta.env.VITE_GEMINI_MODEL?.trim() || 'gemini-3.8-flash'
 
+export const CALM_LANGUAGES = [
+  { id: 'en', label: 'English', speechLang: 'en-IN' },
+  { id: 'hi', label: 'हिन्दी (Hindi)', speechLang: 'hi-IN' },
+  { id: 'kn', label: 'ಕನ್ನಡ (Kannada)', speechLang: 'kn-IN' },
+]
+
 export const SCAM_STAGES = [
   { step: 1, key: 'approach', label: 'Approach' },
   { step: 2, key: 'panic_hook', label: 'Panic Hook' },
@@ -10,7 +16,8 @@ export const SCAM_STAGES = [
 ]
 
 /**
- * India-specific demo presets for live multimodal fraud & deepfake evaluation.
+ * India-specific demo presets for live multimodal fraud & deepfake evaluation,
+ * including pre-translated hi/kn Calm Mode text for instant 0ms language switching.
  */
 export const DEMO_PRESETS = {
   digital_arrest: {
@@ -21,6 +28,34 @@ export const DEMO_PRESETS = {
     attachmentSizeLabel: '3.2 MB',
     text:
       'This is Inspector Deshmukh from Mumbai Cyber Cell. Your Aadhaar is linked to a money-laundering parcel. Stay on WhatsApp video call right now and do not inform anyone, or an arrest warrant executes in 20 minutes.',
+    calm_translations: {
+      hi: {
+        summary:
+          'असली पुलिस, सीबीआई या साइबर सेल अधिकारी कभी भी व्हाट्सएप वीडियो कॉल पर किसी को गिरफ्तार नहीं करते और न ही परिवार को बताने से मना करते हैं। गहरी सांस लें—आप किसी कानूनी मुसीबत में नहीं हैं, यह एक जाना-माना "डिजिटल अरेस्ट" घोटाला है।',
+        next_move: [
+          'वे आपको वीडियो कॉल पर रोके रखेंगे ताकि आप अपने परिवार या बैंक से सलाह न ले सकें।',
+          'इसके बाद वे नकली वारंट रद्द करने के नाम पर यूपीआई या बैंक ट्रांसफर से "क्लीयरेंस राशि" मांगेंगे।',
+        ],
+        steps: [
+          'यदि कोई धमकाए तो तुरंत फोन काट दें और 1930 (राष्ट्रीय साइबर हेल्पलाइन) या अपने भरोसेमंद परिवार के सदस्य को कॉल करें।',
+          'व्हाट्सएप वीडियो कॉल तुरंत बंद करें—आधार फोटो, बैंक बैलेंस या स्क्रीन शेयर न करें।',
+          'इस नंबर को व्हाट्सएप पर ब्लॉक करें और chakshu.sancharsaathi.gov.in पर रिपोर्ट करें।',
+        ],
+      },
+      kn: {
+        summary:
+          'ನಿಜವಾದ ಪೊಲೀಸ್, ಸಿಬಿಐ ಅಥವಾ ಸೈಬರ್ ಸೆಲ್ ಅಧಿಕಾರಿಗಳು ವಾಟ್ಸಾಪ್ ವಿಡಿಯೋ ಕರೆಯಲ್ಲಿ ಯಾರನ್ನೂ ಬಂಧಿಸುವುದಿಲ್ಲ ಮತ್ತು ಕುಟುಂಬದವರಿಗೆ ತಿಳಿಸಬೇಡಿ ಎಂದು ಹೇಳುವುದಿಲ್ಲ. ಗಾಬರಿಯಾಗಬೇಡಿ—ನಿಮಗೆ ಯಾವುದೇ ಕಾನೂನು ತೊಂದರೆ ಇಲ್ಲ, ಇದು ಪ್ರಚಲಿತವಿರುವ "ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್" ವಂಚನೆ.',
+        next_move: [
+          'ನೀವು ಕುಟುಂಬದವರು ಅಥವಾ ಬ್ಯಾಂಕ್ ಜೊತೆ ಮಾತನಾಡದಂತೆ ತಡೆಯಲು ನಿಮ್ಮನ್ನು ವಿಡಿಯೋ ಕರೆಯಲ್ಲೇ ಇರಿಸುತ್ತಾರೆ.',
+          'ಮುಂದೆ ನಕಲಿ ವಾರಂಟ್ ರದ್ದು ಮಾಡಲು ಯುಪಿಐ ಅಥವಾ ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ ಮೂಲಕ ಹಣ ಕೇಳುತ್ತಾರೆ.',
+        ],
+        steps: [
+          'ಬೆದರಿಕೆ ಬಂದರೆ ತಕ್ಷಣ ಕರೆ ಕಡಿತಗೊಳಿಸಿ 1930 (ರಾಷ್ಟ್ರೀಯ ಸೈಬರ್ ಸಹಾಯವಾಣಿ) ಅಥವಾ ನಂಬಿಕಸ್ಥ ಕುಟುಂಬದವರಿಗೆ ಕರೆ ಮಾಡಿ.',
+          'ತಕ್ಷಣ ವಾಟ್ಸಾಪ್ ವಿಡಿಯೋ ಕರೆ ನಿಲ್ಲಿಸಿ—ಆಧಾರ್ ಫೋಟೋ, ಬ್ಯಾಂಕ್ ವಿವರ ಅಥವಾ ಸ್ಕ್ರೀನ್ ಶೇರ್ ನೀಡಬೇಡಿ.',
+          'ಈ ನಂಬರ್ ಅನ್ನು ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಬ್ಲಾಕ್ ಮಾಡಿ ಮತ್ತು chakshu.sancharsaathi.gov.in ನಲ್ಲಿ ವರದಿ ಮಾಡಿ.',
+        ],
+      },
+    },
   },
   cloned_relative: {
     id: 'cloned_relative',
@@ -30,6 +65,34 @@ export const DEMO_PRESETS = {
     attachmentSizeLabel: '1.1 MB',
     text:
       "Mom, my phone is almost dead and I'm stuck at the hospital after a minor accident. Please send ₹45,000 immediately to this UPI ID right now—don't call my regular number, I'll explain later.",
+    calm_translations: {
+      hi: {
+        summary:
+          'ठग सोशल मीडिया के छोटे वीडियो से आपके किसी अपने की आवाज़ की नकल करके घबराहट पैदा कर सकते हैं। अभी कोई पैसा न भेजें—आपके परिजन लगभग निश्चित रूप से सुरक्षित हैं, इसलिए रुकें और उनके सेव नंबर पर कॉल करें।',
+        next_move: [
+          'वे कहेंगे कि फोन की बैटरी खत्म होने वाली है ताकि आप बिना जांच किए ₹45,000 यूपीआई से भेज दें।',
+          'पहला भुगतान होते ही वे अस्पताल या दवाइयों के नाम पर और पैसे मांगेंगे।',
+        ],
+        steps: [
+          'यदि कोई दबाव डाले तो फोन काटें और 1930 पर कॉल करें, साथ ही अपने परिजन के नियमित सेव नंबर पर सीधे कॉल करें।',
+          'जल्दबाज़ी में किसी अनजान यूपीआई आईडी पर कभी पैसे न भेजें।',
+          'यदि कोई कॉल उठाए, तो कोई ऐसा निजी पारिवारिक सवाल पूछें जो केवल आपका अपना ही जानता हो।',
+        ],
+      },
+      kn: {
+        summary:
+          'ಸಾಮಾಜಿಕ ಜಾಲತಾಣದ ಸಣ್ಣ ಕ್ಲಿಪ್‌ಗಳಿಂದ ವಂಚಕರು ನಿಮ್ಮ ಪ್ರೀತಿಪಾತ್ರರ ಧ್ವನಿಯನ್ನು ನಕಲು ಮಾಡಿ ಆತಂಕ ಹುಟ್ಟಿಸಬಹುದು. ಈಗಲೇ ಹಣ ಕಳುಹಿಸಬೇಡಿ—ನಿಮ್ಮ ಸಂಬಂಧಿಕರು ಸುರಕ್ಷಿತವಾಗಿರುತ್ತಾರೆ, ನಿಧಾನಿಸಿ ಅವರ ಸೇವ್ ಮಾಡಿದ ನಂಬರ್‌ಗೆ ಕರೆ ಮಾಡಿ.',
+        next_move: [
+          'ನೀವು ಕರೆ ಮಾಡಿ ಪರಿಶೀಲಿಸದಂತೆ ತಡೆಯಲು ಫೋನ್ ಬ್ಯಾಟರಿ ಮುಗಿಯುತ್ತಿದೆ ಎಂದು ₹45,000 ತಕ್ಷಣ ಕಳುಹಿಸಲು ಒತ್ತಾಯಿಸುತ್ತಾರೆ.',
+          'ಮೊದಲ ಯುಪಿಐ ಹಣ ಕಳುಹಿಸಿದ ತಕ್ಷಣ ಆಸ್ಪತ್ರೆ ಅಥವಾ ಔಷಧಿ ಶುಲ್ಕದ ಹೆಸರಿನಲ್ಲಿ ಮತ್ತೆ ಹಣ ಕೇಳುತ್ತಾರೆ.',
+        ],
+        steps: [
+          'ಬೆದರಿಕೆ ಅಥವಾ ಒತ್ತಡವಿದ್ದರೆ ಕರೆ ಕಡಿತಗೊಳಿಸಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ, ಮತ್ತು ನಿಮ್ಮ ಸಂಬಂಧಿಕರ ಸಾಮಾನ್ಯ ಸೇವ್ ನಂಬರ್‌ಗೆ ಕರೆ ಮಾಡಿ.',
+          'ಆತುರದ ಕರೆ ಅಥವಾ ಸಂದೇಶದಲ್ಲಿ ಅಪರಿಚಿತ ಯುಪಿಐ ಐಡಿಗೆ ಎಂದಿಗೂ ಹಣ ಕಳುಹಿಸಬೇಡಿ.',
+          'ಯಾರಾದರೂ ಕರೆ ಸ್ವೀಕರಿಸಿದರೆ ನಿಮ್ಮ ಕುಟುಂಬದವರಿಗೆ ಮಾತ್ರ ಗೊತ್ತಿರುವ ಖಾಸಗಿ ಪ್ರಶ್ನೆ ಕೇಳಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.',
+        ],
+      },
+    },
   },
   genuine_bank: {
     id: 'genuine_bank',
@@ -39,7 +102,53 @@ export const DEMO_PRESETS = {
     attachmentSizeLabel: '240 KB',
     text:
       'HDFC Bank: Your credit card statement for ₹4,250 is generated. View it anytime inside your official HDFC MobileBanking app. Never share OTP or PIN with anyone.',
+    calm_translations: {
+      hi: {
+        summary:
+          'यह एक सामान्य और सुरक्षित बैंक सूचना है—इसमें कोई जल्दबाज़ी, संदिग्ध लिंक या पैसे/ओटीपी की मांग नहीं है। आपको जवाब देने की ज़रूरत नहीं है; चाहें तो सीधे अपने आधिकारिक बैंक ऐप में देख सकते हैं।',
+        next_move: [
+          'इस संदेश से किसी दबाव या ठगी की आशंका नहीं है; असली बैंक अलर्ट बस आपको आधिकारिक ऐप देखने को कहते हैं।',
+          'सावधान केवल तब रहें यदि कोई अलग से कॉल करके बैंक प्रतिनिधि बनकर ओटीपी या पिन मांगे।',
+        ],
+        steps: [
+          '₹4,250 का स्टेटमेंट देखने के लिए स्वयं अपना आधिकारिक HDFC MobileBanking ऐप खोलें।',
+          'याद रखें कि कभी भी किसी को ओटीपी या पिन न बताएं—यदि कोई धमकाए तो फोन काटें और 1930 पर कॉल करें।',
+          'अभी किसी त्वरित कार्रवाई की आवश्यकता नहीं है; आप आराम से इस संदेश को बंद कर सकते हैं।',
+        ],
+      },
+      kn: {
+        summary:
+          'ಇದು ಸಾಮಾನ್ಯ ಮತ್ತು ಸುರಕ್ಷಿತವಾದ ಬ್ಯಾಂಕ್ ಸೂಚನೆಯಂತೆ ಕಾಣುತ್ತದೆ—ಇದರಲ್ಲಿ ಯಾವುದೇ ಅವಸರ, ಅನುಮಾನಾಸ್ಪದ ಲಿಂಕ್ ಅಥವಾ ಹಣ/ಒಟಿಪಿ ಬೇಡಿಕೆ ಇಲ್ಲ. ನೀವು ಉತ್ತರಿಸುವ ಅಗತ್ಯವಿಲ್ಲ; ಬೇಕಿದ್ದರೆ ನಿಮ್ಮ ಅಧಿಕೃತ ಬ್ಯಾಂಕ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ನೋಡಬಹುದು.',
+        next_move: [
+          'ಇದರಿಂದ ಯಾವುದೇ ವಂಚನೆ ಒತ್ತಡ ನಿರೀಕ್ಷಿತವಲ್ಲ; ನಿಜವಾದ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳು ಅಧಿಕೃತ ಆ್ಯಪ್‌ನಲ್ಲಿ ನೋಡಲು ಮಾತ್ರ ತಿಳಿಸುತ್ತವೆ.',
+          'ಬೇರೆ ಯಾರಾದರೂ ಬ್ಯಾಂಕ್ ಸಿಬ್ಬಂದಿ ಎಂದು ಕರೆ ಮಾಡಿ ಒಟಿಪಿ ಅಥವಾ ಪಿನ್ ಕೇಳಿದರೆ ಮಾತ್ರ ಎಚ್ಚರದಿಂದಿರಿ.',
+        ],
+        steps: [
+          '₹4,250 ಬಿಲ್ ನೋಡಲು ನೀವೇ ನಿಮ್ಮ ಅಧಿಕೃತ HDFC MobileBanking ಆ್ಯಪ್ ತೆರೆಯಿರಿ.',
+          'ಯಾರೊಂದಿಗೂ ಒಟಿಪಿ ಅಥವಾ ಪಿನ್ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ—ಮುಂದೆ ಯಾರಾದರೂ ಬೆದರಿಸಿದರೆ ಕರೆ ಕಡಿತಗೊಳಿಸಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
+          'ಈಗ ಯಾವುದೇ ತುರ್ತು ಕ್ರಮದ ಅಗತ್ಯವಿಲ್ಲ; ನೀವು ನಿರಾಳವಾಗಿ ಈ ಸಂದೇಶವನ್ನು ಮುಚ್ಚಬಹುದು.',
+        ],
+      },
+    },
   },
+}
+
+const CALM_TRANSLATION_ENTRY_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    summary: { type: Type.STRING },
+    next_move: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: 'Top 2 predicted next moves in the target language.',
+    },
+    steps: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: 'Three clear numbered safe steps in the target language.',
+    },
+  },
+  required: ['summary', 'next_move', 'steps'],
 }
 
 const ANALYSIS_SCHEMA = {
@@ -122,6 +231,15 @@ const ANALYSIS_SCHEMA = {
       items: { type: Type.STRING },
       description: 'Three clear, numbered safe action steps (include dialing 1930 if threatened).',
     },
+    calm_translations: {
+      type: Type.OBJECT,
+      description: 'Instant Calm Mode translations of calmSummary, nextMoves, and actions in Hindi and Kannada.',
+      properties: {
+        hi: CALM_TRANSLATION_ENTRY_SCHEMA,
+        kn: CALM_TRANSLATION_ENTRY_SCHEMA,
+      },
+      required: ['hi', 'kn'],
+    },
   },
   required: [
     'verdict',
@@ -138,13 +256,14 @@ const ANALYSIS_SCHEMA = {
     'nextMoves',
     'signals',
     'actions',
+    'calm_translations',
   ],
 }
 
 const SYSTEM_PROMPT = `You are Fraud Shield, a Stage 02 ("The Hook") multimodal scam, phishing, and deepfake forensic analyzer powered by Gemini 3.8 Flash.
 Inspect the provided text and/or media attachment (audio, video, or image) for social engineering hooks, Digital Arrest intimidation, voice cloning / deepfake indicators, isolation tactics, UPI/wire extraction, and domain spoofing.
 CRITICAL RULE FOR highlighted_phrases: Every item in highlighted_phrases MUST be an exact, verbatim substring copied from the user's input text. Never invent, alter, or paraphrase phrases. If there is no input text or no risky phrases exist, return an empty array [].
-Classify strictly as SAFE, VERIFY, or HIGH RISK, set scam_type, output a 0-100 riskScore, hook_tactics (spoof, urgency, integrity), current_step (1-4 in Approach -> Panic Hook -> Isolation -> Extraction), nextMovePrediction, top 2 nextMoves, a reassuring 2-sentence calmSummary, a short calm family_sos_message, technical signals, and 3 clear safe action steps (including hanging up and dialing 1930 if threatened).`
+Classify strictly as SAFE, VERIFY, or HIGH RISK, set scam_type, output a 0-100 riskScore, hook_tactics (spoof, urgency, integrity), current_step (1-4 in Approach -> Panic Hook -> Isolation -> Extraction), nextMovePrediction, top 2 nextMoves, a reassuring 2-sentence calmSummary, a short calm family_sos_message, technical signals, 3 clear safe action steps (including hanging up and dialing 1930 if threatened), AND calm_translations containing natural, reassuring Hindi (hi) and Kannada (kn) translations of calmSummary (summary), nextMoves (next_move), and actions (steps).`
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -210,6 +329,99 @@ function buildRedFlagsFromPhrases(phrases, verdict) {
     category: verdict === 'HIGH RISK' ? 'Hook Signal' : 'Flagged Term',
     severity,
   }))
+}
+
+function buildGenericCalmTranslations(verdict) {
+  if (verdict === 'SAFE') {
+    return {
+      hi: {
+        summary:
+          'यह संदेश सामान्य और सुरक्षित लगता है। इसमें कोई जल्दबाज़ी, संदिग्ध लिंक, या पैसे/ओटीपी की मांग नहीं है।',
+        next_move: [
+          'इस संदेश से किसी घोटाले के बढ़ने की आशंका नहीं है।',
+          'सावधान केवल तब रहें यदि कोई बाद में पैसे, गोपनीयता या ओटीपी मांगे।',
+        ],
+        steps: [
+          'बैंक और निजी अनुरोधों के लिए सामान्य सुरक्षा आदतों का पालन करते हुए आगे बढ़ें।',
+          'कभी भी ओटीपी या पिन साझा न करें—यदि कोई धमकाए तो फोन काटें और 1930 पर कॉल करें।',
+          'जब चाहें इस जांच को सुरक्षित रूप से बंद या साफ़ कर सकते हैं।',
+        ],
+      },
+      kn: {
+        summary:
+          'ಇದು ಸಾಮಾನ್ಯ ಮತ್ತು ಸುರಕ್ಷಿತವಾದ ಸಂದೇಶದಂತೆ ಕಾಣುತ್ತದೆ. ಇದರಲ್ಲಿ ಯಾವುದೇ ಅವಸರ, ಅನುಮಾನಾಸ್ಪದ ಲಿಂಕ್ ಅಥವಾ ಹಣ/ಒಟಿಪಿ ಕೇಳುವಿಕೆ ಇಲ್ಲ.',
+        next_move: [
+          'ಈ ಸಂದೇಶದಿಂದ ಯಾವುದೇ ತುರ್ತು ವಂಚನೆ ನಿರೀಕ್ಷಿತವಲ್ಲ.',
+          'ಮುಂದೆ ಯಾರಾದರೂ ಹಣ, ಗೌಪ್ಯತೆ ಅಥವಾ ಒಟಿಪಿ ಕೇಳಿದರೆ ಮಾತ್ರ ಎಚ್ಚರದಿಂದಿರಿ.',
+        ],
+        steps: [
+          'ಬ್ಯಾಂಕ್ ಮತ್ತು ವೈಯಕ್ತಿಕ ವಿನಂತಿಗಳಿಗೆ ಸಾಮಾನ್ಯ ಸುರಕ್ಷತಾ ಅಭ್ಯಾಸಗಳನ್ನು ಪಾಲಿಸಿ ಮುಂದುವರಿಯಿರಿ.',
+          'ಒಟಿಪಿ ಅಥವಾ ಪಿನ್ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ—ಬೆದರಿಕೆ ಬಂದರೆ ಕರೆ ಕಡಿತಗೊಳಿಸಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
+          'ನೀವು ಬಯಸಿದಾಗ ಈ ಪರಿಶೀಲನೆಯನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಮುಚ್ಚಬಹುದು.',
+        ],
+      },
+    }
+  }
+
+  if (verdict === 'VERIFY') {
+    return {
+      hi: {
+        summary:
+          'घबराने की ज़रूरत नहीं है, लेकिन किसी भी लिंक पर क्लिक करने या जानकारी साझा करने से पहले रुकें। पुष्टि करने के लिए अपने परिवार या बैंक के पहले से सेव नंबर पर कॉल करें।',
+        next_move: [
+          'भेजने वाला समय की कमी बताकर आपको बिना सोचे लिंक खोलने के लिए दबाव डाल सकता है।',
+          'जवाब देने पर वे ओटीपी, यूपीआई पिन या स्क्रीन-शेयरिंग ऐप की मांग कर सकते हैं।',
+        ],
+        steps: [
+          'यदि कोई दबाव या धमकी दे तो फोन काट दें और 1930 पर कॉल करें, या आधिकारिक नंबर पर जांचें।',
+          'सत्यापन होने तक किसी भी लिंक, ऐप डाउनलोड या ओटीपी साझा करने से बचें।',
+          'संदेह होने पर घर के किसी भरोसेमंद सदस्य को यह संदेश दिखाएं।',
+        ],
+      },
+      kn: {
+        summary:
+          'ಗಾಬರಿಯಾಗುವ ಅಗತ್ಯವಿಲ್ಲ, ಆದರೆ ಯಾವುದೇ ಲಿಂಕ್ ಒತ್ತುವ ಮೊದಲು ಅಥವಾ ವಿವರ ನೀಡುವ ಮೊದಲು ಸ್ವಲ್ಪ ನಿಲ್ಲಿರಿ. ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಲು ನಿಮ್ಮ ಕುಟುಂಬ ಅಥವಾ ಬ್ಯಾಂಕ್‌ನ ಸೇವ್ ಮಾಡಿದ ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ.',
+        next_move: [
+          'ಸಮಯ ಕಡಿಮೆ ಇದೆ ಎಂದು ಹೇಳಿ ತಕ್ಷಣ ಲಿಂಕ್ ತೆರೆಯುವಂತೆ ಒತ್ತಡ ಹಾಕಬಹುದು.',
+          'ನೀವು ಪ್ರತಿಕ್ರಿಯಿಸಿದರೆ ಒಟಿಪಿ, ಯುಪಿಐ ಪಿನ್ ಅಥವಾ ಸ್ಕ್ರೀನ್-ಶೇರಿಂಗ್ ಆ್ಯಪ್ ಕೇಳಬಹುದು.',
+        ],
+        steps: [
+          'ಬೆದರಿಕೆ ಬಂದರೆ ಕರೆ ಕಡಿತಗೊಳಿಸಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಅಧಿಕೃತ ಸಂಖ್ಯೆಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.',
+          'ಖಚಿತವಾಗುವವರೆಗೆ ಯಾವುದೇ ಲಿಂಕ್ ಒತ್ತಬೇಡಿ ಮತ್ತು ಒಟಿಪಿ/ಪಿನ್ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.',
+          'ಅನುಮಾನ ಬಂದರೆ ಮನೆಯ ನಂಬಿಕಸ್ಥ ಸದಸ್ಯರಿಗೆ ಈ ಸಂದೇಶವನ್ನು ತೋರಿಸಿ.',
+        ],
+      },
+    }
+  }
+
+  return {
+    hi: {
+      summary:
+        'कृपया घबराएं नहीं और कोई पैसा न भेजें। असली पुलिस, बैंक या परिवार वाले इस तरह डर दिखाकर तुरंत पैसे या गोपनीयता की मांग नहीं करते।',
+      next_move: [
+        'वे आपको कॉल पर रोककर रखेंगे ताकि आप अपने परिवार या बैंक से बात न कर सकें।',
+        'इसके बाद वे यूपीआई या बैंक ट्रांसफर के ज़रिए तुरंत पैसे या ओटीपी मांगेंगे।',
+      ],
+      steps: [
+        'यदि कोई धमकाए तो तुरंत फोन काट दें और राष्ट्रीय साइबर हेल्पलाइन 1930 पर कॉल करें।',
+        'किसी अनजान यूपीआई आईडी पर पैसे न भेजें और आधार या बैंक विवरण साझा न करें।',
+        'तुरंत अपने परिवार के किसी सदस्य को उनके नियमित सेव नंबर पर कॉल करके बात करें।',
+      ],
+    },
+    kn: {
+      summary:
+        'ದಯವಿಟ್ಟು ಗಾಬರಿಯಾಗಬೇಡಿ ಮತ್ತು ಯಾವುದೇ ಹಣ ಕಳುಹಿಸಬೇಡಿ. ನಿಜವಾದ ಪೊಲೀಸ್, ಸಿಬಿಐ ಅಥವಾ ಬ್ಯಾಂಕ್ ಅಧಿಕಾರಿಗಳು ಬೆದರಿಸಿ ಹಣ ಕೇಳುವುದಿಲ್ಲ ಅಥವಾ ಕುಟುಂಬದಿಂದ ಮುಚ್ಚಿಡಲು ಹೇಳುವುದಿಲ್ಲ.',
+      next_move: [
+        'ನೀವು ಕುಟುಂಬದವರೊಂದಿಗೆ ಮಾತನಾಡದಂತೆ ತಡೆಯಲು ಕರೆಯಲ್ಲೇ ಇರುವಂತೆ ಒತ್ತಾಯಿಸುತ್ತಾರೆ.',
+        'ಮುಂದೆ ಯುಪಿಐ ಅಥವಾ ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆ ಮೂಲಕ ತಕ್ಷಣ ಹಣ ಅಥವಾ ಒಟಿಪಿ ಕೇಳುತ್ತಾರೆ.',
+      ],
+      steps: [
+        'ಬೆದರಿಕೆ ಬಂದರೆ ತಕ್ಷಣ ಕರೆ ಕಡಿತಗೊಳಿಸಿ ರಾಷ್ಟ್ರೀಯ ಸೈಬರ್ ಸಹಾಯವಾಣಿ 1930 ಗೆ ಕರೆ ಮಾಡಿ.',
+        'ಯಾವುದೇ ಅಪರಿಚಿತ ಯುಪಿಐ ಐಡಿಗೆ ಹಣ ಕಳುಹಿಸಬೇಡಿ ಮತ್ತು ಆಧಾರ್/ಬ್ಯಾಂಕ್ ವಿವರ ನೀಡಬೇಡಿ.',
+        'ತಕ್ಷಣ ನಿಮ್ಮ ಕುಟುಂಬದವರ ಸೇವ್ ಮಾಡಿದ ಸಾಮಾನ್ಯ ನಂಬರ್‌ಗೆ ಕರೆ ಮಾಡಿ ಮಾತನಾಡಿ.',
+      ],
+    },
+  }
 }
 
 function buildMockAnalysis({
@@ -287,6 +499,7 @@ function buildMockAnalysis({
         'Leave the WhatsApp video call immediately—never share Aadhaar photos, bank balances, or screen access.',
         'Block and report the caller number on WhatsApp and chakshu.sancharsaathi.gov.in.',
       ],
+      calm_translations: DEMO_PRESETS.digital_arrest.calm_translations,
       hasAudioOrVideo,
       engineSource: 'mock',
     }
@@ -355,6 +568,7 @@ function buildMockAnalysis({
         'Never transfer money to an unknown UPI ID during a rushed phone or WhatsApp plea.',
         'If someone answers, ask a private family-only question only your relative would know.',
       ],
+      calm_translations: DEMO_PRESETS.cloned_relative.calm_translations,
       hasAudioOrVideo,
       engineSource: 'mock',
     }
@@ -408,6 +622,7 @@ function buildMockAnalysis({
         'Remember never to share an OTP or PIN—and hang up and dial 1930 if threatened by any caller later.',
         'No urgent response is required; you can safely close this alert.',
       ],
+      calm_translations: DEMO_PRESETS.genuine_bank.calm_translations,
       hasAudioOrVideo,
       engineSource: 'mock',
     }
@@ -478,6 +693,7 @@ function buildMockAnalysis({
         'Do not click links, download apps, or share OTPs/PINs until you confirm who sent this.',
         'Ask a trusted family member to review the message with you if anything feels rushed.',
       ],
+      calm_translations: buildGenericCalmTranslations('VERIFY'),
       hasAudioOrVideo,
       engineSource: 'mock',
     }
@@ -525,6 +741,7 @@ function buildMockAnalysis({
       'Never share OTPs or PINs—and hang up and dial 1930 if threatened in any future call.',
       'Save or clear this check whenever you are ready.',
     ],
+    calm_translations: buildGenericCalmTranslations('SAFE'),
     hasAudioOrVideo,
     engineSource: 'mock',
   }
@@ -533,7 +750,7 @@ function buildMockAnalysis({
 /**
  * Analyzes text and/or multimodal media using @google/genai (Gemini 3.8 Flash)
  * when VITE_GEMINI_API_KEY is configured, falling back seamlessly to deterministic mock analysis.
- * Guarantees real measured latencyMs and exact-substring filtering on highlighted_phrases.
+ * Includes `calm_translations: { hi, kn }` in the single response so Calm Mode switching is 0ms.
  */
 export async function analyzeEvidence({
   text = '',
@@ -584,6 +801,7 @@ export async function analyzeEvidence({
           const exactPhrases = filterExactSubstrings(parsed.highlighted_phrases, text)
           const elapsed = Math.max(1, Math.round(performance.now() - startedAt))
           const tactics = parsed.hook_tactics || { spoof: 0, urgency: 50, integrity: 50 }
+          const fallbackTranslations = buildGenericCalmTranslations(parsed.verdict)
 
           return {
             ...parsed,
@@ -606,6 +824,10 @@ export async function analyzeEvidence({
               Array.isArray(parsed.nextMoves) && parsed.nextMoves.length > 0
                 ? parsed.nextMoves.slice(0, 2)
                 : [parsed.nextMovePrediction || 'Verify independently via a trusted official channel.'],
+            calm_translations: {
+              hi: parsed.calm_translations?.hi || fallbackTranslations.hi,
+              kn: parsed.calm_translations?.kn || fallbackTranslations.kn,
+            },
             hasAudioOrVideo,
             latencyMs: elapsed,
             engineSource: 'gemini',

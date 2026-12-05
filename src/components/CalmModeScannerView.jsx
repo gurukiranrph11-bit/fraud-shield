@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Languages,
   Loader2,
   RotateCcw,
   ShieldAlert,
@@ -11,7 +12,8 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
-import { DEMO_PRESETS } from '../services/gemini'
+import { CALM_LANGUAGES, DEMO_PRESETS } from '../services/gemini'
+import { speakText, stopSpeech } from '../utils/speech'
 
 const CALM_BANNERS = {
   'HIGH RISK': {
@@ -37,6 +39,12 @@ const CALM_BANNERS = {
   },
 }
 
+function normalizeMoves(nextMove, fallback) {
+  if (Array.isArray(nextMove)) return nextMove.slice(0, 2)
+  if (typeof nextMove === 'string' && nextMove.trim()) return [nextMove]
+  return fallback
+}
+
 export default function CalmModeScannerView({
   text,
   onTextChange,
@@ -45,6 +53,8 @@ export default function CalmModeScannerView({
   activePresetId,
   status,
   result,
+  calmLang = 'en',
+  onChangeCalmLang,
   onSelectFile,
   onClearAttachment,
   onLoadPreset,
@@ -57,9 +67,7 @@ export default function CalmModeScannerView({
 
   useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel()
-      }
+      stopSpeech()
     }
   }, [])
 
@@ -70,44 +78,59 @@ export default function CalmModeScannerView({
 
   const banner = result ? CALM_BANNERS[result.verdict] || CALM_BANNERS.VERIFY : null
   const BannerIcon = banner?.Icon
-  const nextMoves =
+
+  const baseSummary = result?.calmSummary || result?.summary || ''
+  const baseNextMoves =
     result?.nextMoves?.slice(0, 2) ||
     (result?.nextMovePrediction ? [result.nextMovePrediction] : [])
+  const baseActions = result?.actions?.slice(0, 3) || []
+
+  const localized =
+    calmLang !== 'en' ? result?.calm_translations?.[calmLang] : null
+
+  const displaySummary = localized?.summary || baseSummary
+  const displayNextMoves = localized
+    ? normalizeMoves(localized.next_move, baseNextMoves)
+    : baseNextMoves
+  const displayActions =
+    Array.isArray(localized?.steps) && localized.steps.length > 0
+      ? localized.steps.slice(0, 3)
+      : baseActions
+
+  const handleSelectLanguage = (langId) => {
+    stopSpeech()
+    setIsSpeaking(false)
+    onChangeCalmLang?.(langId)
+  }
 
   const handleToggleSpeech = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !result) return
+    if (!result) return
 
     if (isSpeaking) {
-      window.speechSynthesis.cancel()
+      stopSpeech()
       setIsSpeaking(false)
       return
     }
 
-    window.speechSynthesis.cancel()
-    const bannerTitle = banner?.headline || result.verdict
-    const summaryText = result.calmSummary || result.summary
-    const movesText =
-      nextMoves.length > 0
-        ? `What they will try next: ${nextMoves.join(' ')}`
-        : ''
+    const langConfig = CALM_LANGUAGES.find((l) => l.id === calmLang) || CALM_LANGUAGES[0]
+    const movesText = displayNextMoves.length > 0 ? displayNextMoves.join(' ') : ''
     const stepsText =
-      result.actions?.length > 0
-        ? `Safe steps to take: ${result.actions
-            .slice(0, 3)
-            .map((step, i) => `Step ${i + 1}: ${step}`)
-            .join(' ')}`
+      displayActions.length > 0
+        ? displayActions.map((step, i) => `${i + 1}. ${step}`).join(' ')
         : ''
 
-    const utterance = new SpeechSynthesisUtterance(
-      `${bannerTitle}. ${summaryText} ${movesText} ${stepsText}`,
-    )
-    utterance.rate = 0.94
-    utterance.pitch = 1
-    utterance.onend = () => setIsSpeaking(false)
-    utterance.onerror = () => setIsSpeaking(false)
+    const spokenContent =
+      calmLang === 'en'
+        ? `${banner?.headline || result.verdict}. ${displaySummary} What they will try next: ${movesText} Safe steps: ${stepsText}`
+        : `${displaySummary} ${movesText} ${stepsText}`
 
     setIsSpeaking(true)
-    window.speechSynthesis.speak(utterance)
+    speakText({
+      text: spokenContent,
+      lang: langConfig.speechLang,
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    })
   }
 
   return (
@@ -128,9 +151,7 @@ export default function CalmModeScannerView({
               type="button"
               disabled={isScanning}
               onClick={() => {
-                if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                  window.speechSynthesis.cancel()
-                }
+                stopSpeech()
                 setIsSpeaking(false)
                 onReset()
               }}
@@ -152,9 +173,7 @@ export default function CalmModeScannerView({
                 type="button"
                 disabled={isScanning}
                 onClick={() => {
-                  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                    window.speechSynthesis.cancel()
-                  }
+                  stopSpeech()
                   setIsSpeaking(false)
                   onLoadPreset(preset.id)
                 }}
@@ -232,9 +251,7 @@ export default function CalmModeScannerView({
             type="button"
             disabled={!canScan || isScanning}
             onClick={() => {
-              if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                window.speechSynthesis.cancel()
-              }
+              stopSpeech()
               setIsSpeaking(false)
               onScan()
             }}
@@ -264,7 +281,7 @@ export default function CalmModeScannerView({
         </section>
       )}
 
-      {/* Calm Verdict Output Card (No technical telemetry, 18px-22px text) */}
+      {/* Calm Verdict Output Card (Instant 0ms Hindi/Kannada switching) */}
       {result && !isScanning && banner && (
         <section className={`rounded-2xl p-6 sm:p-7 ${banner.containerClass}`}>
           {/* Giant Unmistakable Banner + Read Aloud Button */}
@@ -299,21 +316,46 @@ export default function CalmModeScannerView({
             </button>
           </div>
 
-          {/* Calm 2-sentence plain-English summary */}
+          {/* Instant Regional Language Pills (Calm Mode ONLY) */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="flex items-center gap-1.5 text-[15px] font-medium text-slate-200">
+              <Languages className="h-4 w-4 text-[#00E5FF]" />
+              <span>Language:</span>
+            </span>
+            {CALM_LANGUAGES.map((lang) => {
+              const isSelected = calmLang === lang.id
+              return (
+                <button
+                  key={lang.id}
+                  type="button"
+                  onClick={() => handleSelectLanguage(lang.id)}
+                  className={`rounded-full border px-3.5 py-1 text-[15px] font-semibold transition-colors ${
+                    isSelected
+                      ? 'border-[#00E5FF] bg-[#00E5FF] text-[#020612]'
+                      : 'border-white/30 bg-[#040917]/80 text-white hover:border-[#00E5FF]/70'
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Calm 2-sentence plain-English (or Hindi/Kannada) summary */}
           <p className="mt-5 text-[20px] font-medium leading-relaxed text-white">
-            {result.calmSummary || result.summary}
+            {displaySummary}
           </p>
 
           {/* What They Will Try Next warning box (top 2 predicted moves) */}
-          {nextMoves.length > 0 && (
+          {displayNextMoves.length > 0 && (
             <div className="mt-6 rounded-xl border-2 border-[#FFB800]/65 bg-[#040917]/85 p-5">
               <h3 className="text-[20px] font-bold text-[#FFB800]">
                 What They Will Try Next
               </h3>
               <ul className="mt-3 flex flex-col gap-2.5 text-[18px] leading-relaxed text-slate-100">
-                {nextMoves.map((move, idx) => (
+                {displayNextMoves.map((move, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#FFB800]" />
+                    <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#FFB800]" />
                     <span>{move}</span>
                   </li>
                 ))}
@@ -327,9 +369,9 @@ export default function CalmModeScannerView({
               What To Do Right Now
             </h3>
             <ol className="flex flex-col gap-3">
-              {result.actions.slice(0, 3).map((step, idx) => (
+              {displayActions.map((step, idx) => (
                 <li
-                  key={idx}
+                  key={`${idx}-${step}`}
                   className="flex items-start gap-4 rounded-xl border border-white/20 bg-[#040917]/85 p-4"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#00E5FF] text-[18px] font-extrabold text-[#020612]">
